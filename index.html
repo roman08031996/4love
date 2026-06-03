@@ -83,6 +83,7 @@ canvas { display:block; }
     <div class="dpad-btn" id="dLeft" style="top:45px;left:0">◀</div>
     <div class="dpad-btn" id="dRight" style="top:45px;left:90px">▶</div>
     <div class="dpad-btn" id="dDown" style="top:90px;left:45px">▼</div>
+    <div class="dpad-btn" id="dOk" style="top:45px;left:45px;background:rgba(255,100,150,0.4);border-color:rgba(255,100,150,0.7);font-size:14px;font-weight:bold;color:rgba(255,220,230,0.95)">💌</div>
   </div>
 </div>
 <div id="letter-overlay">
@@ -783,6 +784,22 @@ document.addEventListener('keyup',e=>{ keys[e.key]=false; });
   el.addEventListener('mousedown',()=>{dpad[dir]=true;el.classList.add('pressed');});
   document.addEventListener('mouseup',()=>{dpad[dir]=false;el.classList.remove('pressed');});
 });
+
+// OK button — opens station letter
+function triggerOk(){
+  if(showingLetter||gameEnded||kissAnimating) return;
+  const si=getStationIdx(player.x);
+  if(si>=0&&!completedStations.has(si)){
+    const needed=[...completedStations].length;
+    if(si<=needed) openLetter(si);
+    else{ floatingMsg='¡Completá la estación anterior primero! 💭'; floatingMsgTimer=130; }
+  }
+}
+const dOk=document.getElementById('dOk');
+dOk.addEventListener('touchstart',e=>{e.preventDefault();dOk.classList.add('pressed');triggerOk();},{passive:false});
+dOk.addEventListener('touchend',e=>{e.preventDefault();dOk.classList.remove('pressed');},{passive:false});
+dOk.addEventListener('mousedown',()=>{dOk.classList.add('pressed');triggerOk();});
+document.addEventListener('mouseup',()=>{dOk.classList.remove('pressed');});
 
 // HUD
 function updateHUD(){
